@@ -17,3 +17,21 @@ class InvoiceItemData {
     subtotal: item.subtotal,
   );
 }
+
+class InvoiceData {
+  final String nomorTransaksi;
+  final String jenisLayanan;
+  final String namaKasir;
+  final String metodePembayaran;
+  final int totalDibayar;
+  final List<InvoiceItemData> items;
+
+  const InvoiceData({
+    required this.nomorTransaksi,
+    required this.jenisLayanan,
+    required this.namaKasir,
+    required this.metodePembayaran,
+    required this.totalDibayar,
+    required this.items,
+  });
+}
