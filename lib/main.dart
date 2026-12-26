@@ -1,121 +1,203 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'core/constants/galeria_constants.dart';
+import 'core/theme/galeria_theme.dart';
+import 'modules/invoice/controllers/invoice_controller.dart';
+import 'modules/invoice/models/invoice_model.dart';
+import 'modules/invoice/views/invoice_pelanggan_page.dart';
+import 'modules/invoice/views/tiket_barista_page.dart';
+import 'modules/kasir/controllers/kasir_controller.dart';
+import 'modules/kasir/models/kategori_model.dart';
+import 'modules/kasir/models/produk_model.dart';
+import 'modules/kasir/views/kasir_page.dart';
+import 'modules/pembayaran/controllers/pembayaran_controller.dart';
+import 'modules/pembayaran/models/pembayaran_model.dart';
+import 'modules/pembayaran/views/pembayaran_berhasil_page.dart';
+import 'modules/pembayaran/views/pembayaran_page.dart';
+
+void main() => runApp(const GaleriaApp());
+
+class GaleriaApp extends StatefulWidget {
+  const GaleriaApp({super.key});
+
+  @override
+  State<GaleriaApp> createState() => _GaleriaAppState();
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class _GaleriaAppState extends State<GaleriaApp> {
+  final _kasirController = KasirController();
 
-  // This widget is the root of your application.
+  static const _kategori = [
+    KategoriModel(id: 1, namaKategori: 'Kopi', kode: 'KOPI', statusAktif: true),
+    KategoriModel(
+      id: 2,
+      namaKategori: 'Non-Kopi',
+      kode: 'NON-KOPI',
+      statusAktif: true,
+    ),
+    KategoriModel(
+      id: 3,
+      namaKategori: 'Pastri',
+      kode: 'PASTRI',
+      statusAktif: true,
+    ),
+  ];
+
+  static const _produk = [
+    ProdukModel(
+      id: 1,
+      kategoriId: 1,
+      namaProduk: 'Kopi Susu Galeria',
+      harga: 28000,
+      statusTersedia: true,
+    ),
+    ProdukModel(
+      id: 2,
+      kategoriId: 1,
+      namaProduk: 'Cappuccino',
+      harga: 32000,
+      statusTersedia: true,
+    ),
+    ProdukModel(
+      id: 3,
+      kategoriId: 1,
+      namaProduk: 'Iced Americano',
+      harga: 24000,
+      statusTersedia: true,
+    ),
+    ProdukModel(
+      id: 4,
+      kategoriId: 2,
+      namaProduk: 'Iced Matcha',
+      harga: 34000,
+      statusTersedia: true,
+    ),
+    ProdukModel(
+      id: 5,
+      kategoriId: 2,
+      namaProduk: 'Chocolate',
+      harga: 30000,
+      statusTersedia: true,
+    ),
+    ProdukModel(
+      id: 6,
+      kategoriId: 3,
+      namaProduk: 'Butter Croissant',
+      harga: 22000,
+      statusTersedia: true,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
-    );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      debugShowCheckedModeBanner: false,
+      theme: GaleriaTheme.light(),
+      home: KasirPage(
+        kasirName: GaleriaConstants.defaultKasirName,
+        nomorTransaksi: GaleriaConstants.defaultOrderNumber,
+        kategoriList: _kategori,
+        produkList: _produk,
+        controller: _kasirController,
+        onLanjutPembayaran:
+            ({required items, required jenisLayanan, required totalHarga}) {
+              final draft = PembayaranDraft(
+                penggunaId: 1,
+                namaKasir: GaleriaConstants.defaultKasirName,
+                nomorTransaksi: GaleriaConstants.defaultOrderNumber,
+                jenisLayanan: jenisLayanan,
+                totalTagihan: totalHarga,
+                items: items,
+              );
+              final payCtrl = PembayaranController(draft);
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (ctx) => PembayaranPage(
+                    controller: payCtrl,
+                    onKembali: () => Navigator.of(ctx).pop(),
+                    onKonfirmasiSukses: (hasil) {
+                      final invData = InvoiceData(
+                        nomorTransaksi: hasil.nomorTransaksi,
+                        jenisLayanan: hasil.jenisLayanan,
+                        namaKasir: hasil.namaKasir,
+                        metodePembayaran: hasil.metodeLabel,
+                        totalDibayar: hasil.totalDibayar,
+                        items: hasil.items
+                            .map(InvoiceItemData.fromCartItem)
+                            .toList(),
+                      );
+                      final invCtrl = InvoiceController(invData);
+                      Navigator.of(ctx).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (suksesCtx) => PembayaranBerhasilPage(
+                            hasil: hasil,
+                            onInvoicePelanggan: () => Navigator.of(suksesCtx).push(
+                              MaterialPageRoute(
+                                builder: (invCtx) => InvoicePelangganPage(
+                                  controller: invCtrl,
+                                  onKembali: () => Navigator.of(invCtx).pop(),
+                                  onLihatTiketBarista: () =>
+                                      Navigator.of(invCtx).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (barCtx) => TiketBaristaPage(
+                                            controller: invCtrl,
+                                            onKembali: () =>
+                                                Navigator.of(barCtx).pop(),
+                                            onLihatInvoicePelanggan: () =>
+                                                Navigator.of(
+                                                  barCtx,
+                                                ).pushReplacement(
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        InvoicePelangganPage(
+                                                          controller: invCtrl,
+                                                          onKembali: () =>
+                                                              Navigator.of(
+                                                                barCtx,
+                                                              ).pop(),
+                                                          onLihatTiketBarista:
+                                                              () {},
+                                                        ),
+                                                  ),
+                                                ),
+                                          ),
+                                        ),
+                                      ),
+                                ),
+                              ),
+                            ),
+                            onTiketBarista: () => Navigator.of(suksesCtx).push(
+                              MaterialPageRoute(
+                                builder: (barCtx) => TiketBaristaPage(
+                                  controller: invCtrl,
+                                  onKembali: () => Navigator.of(barCtx).pop(),
+                                  onLihatInvoicePelanggan: () =>
+                                      Navigator.of(barCtx).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder: (_) => InvoicePelangganPage(
+                                            controller: invCtrl,
+                                            onKembali: () =>
+                                                Navigator.of(barCtx).pop(),
+                                            onLihatTiketBarista: () {},
+                                          ),
+                                        ),
+                                      ),
+                                ),
+                              ),
+                            ),
+                            onPesananBaru: () {
+                              _kasirController.clearCart();
+                              Navigator.of(suksesCtx)
+                                  .popUntil((r) => r.isFirst);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
       ),
     );
   }
