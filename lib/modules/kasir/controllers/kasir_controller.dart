@@ -4,7 +4,7 @@ import '../models/cart_item_model.dart';
 import '../models/produk_model.dart';
 import '../services/kasir_logic.dart';
 
-class KasriController extends ChangeNotifier {
+class KasirController extends ChangeNotifier {
   String _jenisLayanan = 'Dine-in';
   final List<CartItemModel> _items = [];
 
