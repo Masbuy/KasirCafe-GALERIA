@@ -48,4 +48,17 @@ class PembayaranHasil {
   });
 
   String get metodeLabel => metode == MetodePembayaran.qris ? 'QRIS' : 'Tunai';
+
+  Map<String, dynamic> toTransaksiPayload(PembayaranHasil hasil) => {
+    'pengguna_id': hasil.penggunaId,
+    'nomor_transaksi': hasil.nomorTransaksi,
+    'jenis_layanan': hasil.jenisLayanan,
+    'tanggal_transaksi': hasil.tanggalTransaksi.toIso8601String(),
+    'total_harga': hasil.totalDibayar,
+    'metode_pembayaran': hasil.metodeLabel,
+    'jumlah_bayar': hasil.jumlahBayar,
+    'kembalian': hasil.kembalian,
+    'status_pembayaran': hasil.statusPembayaran,
+    'detail_transaksi': hasil.items.map((e) => e.toDetailJson()).toList(),
+  };
 }
