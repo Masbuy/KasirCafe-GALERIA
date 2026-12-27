@@ -14,4 +14,14 @@ class ProdukModel {
     this.foto,
     required this.statusTersedia,
   });
+
+  factory ProdukModel.fromJson(Map<String, dynamic> json) => ProdukModel(
+    id: (json['id'] as num).toInt(),
+    kategoriId: (json['kategori_id'] as num).toInt(),
+    namaProduk: json['nama_produk']?.toString() ?? '',
+    harga: (json['harga'] as num).toInt(),
+    foto: json['foto']?.toString(),
+    statusTersedia:
+        json['status_tersedia'] == 1 || json['status_tersedia'] == true,
+  );
 }
