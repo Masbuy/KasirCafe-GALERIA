@@ -1,13 +1,22 @@
+import 'dart:async';
+
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../models/pembayaran_model.dart';
 
 class PembayaranRepository {
   final ApiClient _api;
+  final bool offlineMock;
 
-  PembayaranRepository({ApiClient? api}) : _api = api ?? ApiClient();
+  PembayaranRepository({ApiClient? api, this.offlineMock = true})
+    : _api = api ?? ApiClient();
 
   Future<PembayaranHasil> simpanTransaksi(PembayaranHasil hasil) async {
+    if (offlineMock) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      return hasil;
+    }
+
     final payload = {
       'pengguna_id': hasil.penggunaId,
       'nomor_transaksi': hasil.nomorTransaksi,

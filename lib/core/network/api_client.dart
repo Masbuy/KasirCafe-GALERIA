@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class ApiException implements Exception {
@@ -24,7 +26,7 @@ class ApiClient {
     return _decode(res);
   }
 
-  Future> postJson(
+  Future<Map<String, dynamic>> postJson(
     String url,
     Map<String, dynamic> body,
   ) async {
@@ -42,8 +44,8 @@ class ApiClient {
   }
 
   dynamic _decode(http.Response res) {
-    final body = res.body.isEmpty ? '{}' : res.body;
-    final decoded = jsonDecode(body);
+    final raw = res.body.isEmpty ? '{}' : res.body;
+    final decoded = jsonDecode(raw);
     if (res.statusCode >= 200 && res.statusCode < 300) {
       return decoded;
     }

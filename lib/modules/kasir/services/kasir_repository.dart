@@ -27,24 +27,25 @@ class KasirRepository {
     final prodRaw = await _api.getJson(ApiEndpoints.produk);
 
     final katList = _extractList(katRaw)
-        .map((e) => KategoriModel.fromJson(e as Map<String, dynamic>))
+        .map((e) => KategoriModel.fromJson(Map<String, dynamic>.from(e as Map)))
         .where((k) => k.statusAktif)
         .toList();
 
     final prodList = _extractList(prodRaw)
-        .map((e) => ProdukModel.fromJson(e as Map<String, dynamic>))
+        .map((e) => ProdukModel.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
 
-    int penggunaId = 1;
-    String namaKasir = 'Raka Pratama';
+    var penggunaId = 1;
+    var namaKasir = 'Raka Pratama';
+
     try {
       final userRaw = await _api.getJson(ApiEndpoints.penggunaAktif);
-      final userMap = userRaw is Map<String, dynamic> && userRaw['data'] is Map
-          ? Map<String, dynamic>.from(userRaw['data'] as Map)
-          : (userRaw is Map<String, dynamic> ? userRaw : null);
+      final userMap = _extractObject(userRaw);
       if (userMap != null) {
-        penggunaId = (userMap['id'] as num?)?.toInt() ?? penggunaId;
-        namaKasir = userMap['nama']?.toString() ?? namaKasir;
+        final rawId = userMap['id'];
+        if (rawId is num) penggunaId = rawId.toInt();
+        final rawNama = userMap['nama']?.toString().trim();
+        if (rawNama != null && rawNama.isNotEmpty) namaKasir = rawNama;
       }
     } catch (_) {
       // Fallback ke kasir default jika endpoint pengguna aktif belum tersedia.
@@ -60,9 +61,17 @@ class KasirRepository {
 
   List<dynamic> _extractList(dynamic raw) {
     if (raw is List) return raw;
-    if (raw is Map<String, dynamic> && raw['data'] is List) {
-      return raw['data'] as List;
+    if (raw is Map) {
+      final data = raw['data'];
+      if (data is List) return data;
     }
     return const [];
+  }
+
+  Map<String, dynamic>? _extractObject(dynamic raw) {
+    if (raw is! Map) return null;
+    final data = raw['data'];
+    if (data is Map) return Map<String, dynamic>.from(data);
+    return Map<String, dynamic>.from(raw);
   }
 }

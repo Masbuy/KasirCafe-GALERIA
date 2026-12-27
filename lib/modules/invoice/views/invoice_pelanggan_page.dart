@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/galeria_colors.dart';
 import '../../../shared/widgets/galeria_app_shell.dart';
 import '../controllers/invoice_controller.dart';
+import '../services/invoice_print_service.dart';
 import '../styles/invoice_styles.dart';
 import '../widgets/invoice_pelanggan_card.dart';
 
-class InvoicePelangganPage extends StatelessWidget {
+class InvoicePelangganPage extends StatefulWidget {
   final InvoiceController controller;
   final VoidCallback onKembali;
   final VoidCallback onLihatTiketBarista;
 
-  const InvoicePelangganPage({
+  InvoicePelangganPage({
     super.key,
     required this.controller,
     required this.onKembali,
@@ -19,19 +20,58 @@ class InvoicePelangganPage extends StatelessWidget {
   });
 
   @override
+  State<InvoicePelangganPage> createState() => _InvoicePelangganPageState();
+}
+
+class _InvoicePelangganPageState extends State<InvoicePelangganPage> {
+  final _printService = InvoicePrintService();
+  bool _isPrinting = false;
+
+  Future<void> _handlePrint() async {
+    if (_isPrinting) return;
+    setState(() => _isPrinting = true);
+    try {
+      await _printService.printInvoicePelanggan(widget.controller.data);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal membuka dialog print: $e')));
+    } finally {
+      if (mounted) setState(() => _isPrinting = false);
+    }
+  }
+
+  Future<void> _handleSharePdf() async {
+    if (_isPrinting) return;
+    setState(() => _isPrinting = true);
+    try {
+      await _printService.shareInvoicePdf(widget.controller.data);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal membagikan PDF invoice: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isPrinting = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final data = controller.data;
+    final data = widget.controller.data;
+
     return GaleriaAppShell(
       kasirName: data.namaKasir,
       activeNavIndex: 0,
-      onTapKasir: onKembali,
+      onTapKasir: widget.onKembali,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(48, 32, 48, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             InkWell(
-              onTap: onKembali,
+              onTap: widget.onKembali,
               child: const Text(
                 '← Kembali',
                 style: TextStyle(
@@ -69,10 +109,47 @@ class InvoicePelangganPage extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: 620,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: _isPrinting ? null : _handlePrint,
+                        icon: _isPrinting
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.print_outlined, size: 18),
+                        label: const Text('Print invoice'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: SizedBox(
+                      height: 46,
+                      child: OutlinedButton.icon(
+                        onPressed: _isPrinting ? null : _handleSharePdf,
+                        icon: const Icon(Icons.share_outlined, size: 18),
+                        label: const Text('Simpan / Share PDF'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: 620,
               height: 48,
               child: FilledButton(
                 style: InvoiceStyles.actionButtonStyle,
-                onPressed: onLihatTiketBarista,
+                onPressed: widget.onLihatTiketBarista,
                 child: const Text('Lihat tiket barista →'),
               ),
             ),
